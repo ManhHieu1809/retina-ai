@@ -1,0 +1,50 @@
+# -*- coding: utf-8 -*-
+import torch
+import os
+import sys
+from torchvision import datasets, transforms
+from torch.utils.data import DataLoader
+
+# Ép buộc đầu ra sử dụng UTF-8
+sys.stdout.reconfigure(encoding='utf-8')
+
+def get_dataloaders(data_dir, batch_size=32, num_workers=4):
+    """
+    Tạo datasets và dataloaders cho tập train và val.
+    """
+    # 1. Các phép biến đổi (transformations) cho ảnh
+    data_transforms = {
+        'train': transforms.Compose([
+            transforms.RandomResizedCrop(224), 
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+        ]),
+        'val': transforms.Compose([
+            transforms.Resize(256),
+            transforms.CenterCrop(224),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+        ]),
+    }
+
+    # 2. Tạo datasets và dataloaders
+    image_datasets = {x: datasets.ImageFolder(os.path.join(data_dir, x), data_transforms[x])
+                      for x in ['train', 'val']}
+
+    dataloaders = {x: DataLoader(image_datasets[x], batch_size=batch_size, shuffle=True, num_workers=num_workers)
+                   for x in ['train', 'val']}
+
+    dataset_sizes = {x: len(image_datasets[x]) for x in ['train', 'val']}
+    class_names = image_datasets['train'].classes
+
+    print(f"Số lượng ảnh trong tập huấn luyện: {dataset_sizes['train']}")
+    print(f"Số lượng ảnh trong tập kiểm tra: {dataset_sizes['val']}")
+    print(f"Các lớp được phân loại: {class_names}")
+
+    return dataloaders, dataset_sizes, class_names
+
+# --- Thực thi hàm ---
+# Thay đổi đường dẫn này để khớp với thư mục 'data' của bạn
+data_directory = 'C:\\Users\\Administrator\\Desktop\\ModuleAI\\retina_ai\\data' 
+dataloaders, dataset_sizes, class_names = get_dataloaders(data_directory)
